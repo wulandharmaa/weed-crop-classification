@@ -136,7 +136,8 @@ Memakai depthwise separable convolution dan inverted residual block sehingga hem
 - **MobileNetV2:** 24 epoch, akurasi latih dan validasi sama-sama sekitar 85,7%, sehingga masih bisa ditingkatkan (cenderung underfitting).
 - Tidak terlihat overfitting yang berarti pada ketiga model.
 
-![Kurva training](reports/training_curves_oversampling.png)
+<img width="880" height="402" alt="image" src="https://github.com/user-attachments/assets/b3bf3efb-0486-4800-9a33-5fe0119de45f" />
+
 
 ## Hasil dan Analisis
 
@@ -154,7 +155,8 @@ Memakai depthwise separable convolution dan inverted residual block sehingga hem
 | Waktu training (menit) | 44,1 | 14,2 | 7,8 |
 | Inferensi (ms/citra) | 1,98 | 6,18 | 3,07 |
 
-![Perbandingan model](reports/model_comparison_oversampling.png)
+<img width="882" height="431" alt="image" src="https://github.com/user-attachments/assets/2e77e899-7efe-42d6-8941-787111d45c8c" />
+
 
 CNN dipilih sebagai model terbaik berdasarkan F1 macro validasi, dan hasil data uji konsisten dengan pilihan tersebut. CNN unggul 2,7 poin F1 macro dari ResNet50 dan 9,4 poin dari MobileNetV2. CNN juga paling kecil dan paling cepat saat inferensi, tetapi paling lama dilatih.
 
@@ -178,23 +180,49 @@ Tanda `*` menunjukkan tanaman budidaya.
 | Small-flowered Cranesbill | 0,989 | 0,977 | 0,927 |
 | Maize `*` | 0,962 | 0,987 | 0,961 |
 
-![F1 per kelas](reports/per_class_f1_oversampling.png)
+<img width="881" height="616" alt="image" src="https://github.com/user-attachments/assets/a2f31ddb-7228-47eb-aab0-4db4da3e1128" />
+
 
 Black-grass adalah kelas tersulit bagi ResNet50 dan MobileNetV2, sedangkan bagi CNN yang terendah adalah Shepherds Purse. CNN tidak unggul di semua kelas: ResNet50 lebih baik pada Maize, Charlock, Cleavers, Common Chickweed, dan sedikit pada Shepherds Purse.
 
 ### Analisis kesalahan
 
-![Confusion matrix CNN](reports/confusion_CNN_oversampling.png)
+| Model | Salah dari 831 citra | Akurasi | Tanaman dikira gulma | Gulma dikira tanaman |
+| --- | ---: | ---: | ---: | ---: |
+| CNN | 47 | 94,34% | 6 (4,11%) | 6 (0,88%) |
+| ResNet50 | 69 | 91,70% | 6 (4,11%) | 8 (1,17%) |
+| MobileNetV2 | 130 | 84,36% | 13 (8,90%) | 16 (2,34%) |
 
-Pada CNN, pasangan yang paling sering tertukar adalah Black-grass → Loose Silky-bent (9 citra) dan Shepherds Purse → Scentless Mayweed (7 citra). Pada ResNet50 dan MobileNetV2, Black-grass dan Loose Silky-bent tertukar dua arah (total 30 dan 34 citra). Hal ini diduga karena keduanya berupa rumput berdaun sempit yang mirip pada fase bibit.
+Pola kesalahan utama, dihitung terhadap jumlah citra kelas sebenarnya:
 
-| Jenis kesalahan | CNN | ResNet50 | MobileNetV2 |
+| Sebenarnya → Prediksi | CNN | ResNet50 | MobileNetV2 |
 | --- | ---: | ---: | ---: |
-| Tanaman diprediksi gulma | 4,11% | 4,11% | 8,90% |
-| Gulma diprediksi tanaman | 0,88% | 1,17% | 2,34% |
-| Akurasi tanaman vs gulma | 98,56% | 98,32% | 96,51% |
+| Black-grass → Loose Silky-bent | 20% | 28% | 33% |
+| Loose Silky-bent → Black-grass | 3% | 15% | 17% |
+| Shepherds Purse → Scentless Mayweed | 17% | 20% | 20% |
 
-Dalam penyiangan otomatis, tanaman yang dikira gulma berisiko ikut dibasmi, sehingga angka 4,11% masih perlu diperhatikan.
+### **CNN
+
+<img width="882" height="752" alt="image" src="https://github.com/user-attachments/assets/aea955e5-d953-42b8-a972-3d482f97f618" />
+
+Kesalahan terpusat pada Black-grass → Loose Silky-bent dan Shepherds Purse → Scentless Mayweed. Kesalahan lain kecil, misalnya Cleavers → Charlock (6%), Common Chickweed → Scentless Mayweed atau Shepherds Purse (masing-masing 4%), dan Sugar beet → Fat Hen (4%).
+
+### **ResNet50
+
+<img width="881" height="748" alt="image" src="https://github.com/user-attachments/assets/46bd717d-b94b-49f9-83d6-4804de6ec2d3" />
+
+Black-grass dan Loose Silky-bent tertukar dua arah (30 dari 69 kesalahan). Recall Common wheat juga lebih rendah daripada CNN (89% vs 95%), antara lain karena diprediksi sebagai Sugar beet (5%).
+
+### **MobileNetV2
+
+<img width="877" height="745" alt="image" src="https://github.com/user-attachments/assets/a59f57dd-596c-454e-942b-3f6c7e0eb621" />
+
+Kesalahannya lebih menyebar. Recall Fat Hen (76%) dan Common Chickweed (79%) turun tajam, dan Fat Hen dengan Sugar beet tertukar dua arah (masing-masing 7%).
+
+### **Dampak pada keputusan penyemprotan**
+Tertukar antarsesama gulma tidak mengubah rekomendasi semprot. Yang berisiko adalah tanaman dikira gulma (tanaman ikut tersemprot) dan gulma dikira tanaman (gulma lolos). CNN tetap terbaik, tetapi selisihnya dengan ResNet50 hanya 2 citra, terlalu kecil untuk dianggap bermakna.
+
+Black-grass dan Loose Silky-bent diduga tertukar karena sama-sama rumput berdaun sempit pada fase bibit.
 
 ### Kesimpulan
 CNN dari nol memberikan hasil terbaik pada eksperimen ini, disusul ResNet50 dan MobileNetV2. Hasil berasal dari satu kali training dengan satu pembagian data dan mode oversampling, sehingga variasi antar-run belum diukur.
