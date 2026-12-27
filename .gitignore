@@ -1,6 +1,10 @@
-﻿data/
+data/
 *.h5
 *.keras
+!models/best_model.keras
+!models/CNN_oversampling.keras
+!models/MobileNetV2_oversampling.keras
+!models/ResNet50_oversampling.keras
 *.pt
 __pycache__/
 .venv/

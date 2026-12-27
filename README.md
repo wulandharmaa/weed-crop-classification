@@ -7,6 +7,12 @@ Aplikasi web berbasis deep learning yang mengklasifikasikan citra bibit tanaman 
 ### Latar Belakang
 Gulma bersaing dengan tanaman budidaya dalam memperebutkan air, cahaya, dan unsur hara sehingga menurunkan hasil panen. Cara konvensional yang umum dilakukan adalah menyemprotkan herbisida atau pupuk secara merata ke seluruh lahan. Cara ini membuang bahan kimia, meningkatkan biaya, dan berisiko merusak tanaman budidaya maupun lingkungan. Penyemprotan presisi (*precision spraying*) hanya menangani area yang terdapat gulma, sehingga membutuhkan sistem yang mampu membedakan gulma dan tanaman budidaya secara otomatis dan akurat. Proyek ini membangun komponen pengenalan pada sistem tersebut menggunakan klasifikasi citra.
 
+### Tujuan
+1. Membangun model klasifikasi citra berbasis deep learning yang mampu membedakan **12 spesies bibit** (3 tanaman budidaya dan 9 gulma) secara otomatis.
+2. Membandingkan performa **tiga arsitektur** — CNN (dilatih dari nol), ResNet50, dan MobileNetV2 (*transfer learning*) — menggunakan metrik evaluasi akurasi, precision, recall, F1-score, efisiensi parameter, dan tingkat kesalahan tanaman vs gulma.
+3. Menyediakan interpretabilitas model melalui visualisasi **Grad-CAM** agar area visual yang memengaruhi prediksi dapat diperiksa.
+4. Mengimplementasikan model ke dalam aplikasi web interaktif berbasis **Streamlit** yang memberikan rekomendasi penyemprotan (*Gulma / Tanaman budidaya / Belum yakin*).
+
 ## Dataset
 - **Nama:** V2 Plant Seedlings Dataset
 - **Sumber:** [Kaggle](https://www.kaggle.com/datasets/vbookshelf/v2-plant-seedlings-dataset)
