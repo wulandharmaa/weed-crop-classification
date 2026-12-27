@@ -58,20 +58,31 @@ pdm install
 ```
 > Secara default, `pdm install` menyertakan grup `dev` (`jupyter` dan `ipykernel`). Jika hanya ingin menjalankan aplikasi web, gunakan `pdm install --prod`.
 
-### 3. Siapkan file model (dan opsional metrik evaluasi)
-Karena file `.keras` dan folder `data/` dikecualikan oleh `.gitignore`, pastikan artefak hasil training ditempatkan di folder berikut:
+Atau menggunakan `pip` dengan `requirements.txt` (untuk menjalankan aplikasi web):
+```bash
+pip install -r requirements.txt
+```
+
+### 3. Pastikan file model & metrik evaluasi tersedia
+Keempat model `.keras` sudah disertakan di dalam repository (`ResNet50_oversampling.keras` disimpan melalui **Git LFS**). Setelah melakukan clone, jalankan perintah berikut agar file LFS ikut terunduh:
+```bash
+git lfs install
+git lfs pull
+```
+
+Struktur artefak yang digunakan oleh dashboard:
 
 ```text
 models/
 ├── best_model.keras
 ├── best_model_info.json
 ├── class_names.json
-├── CNN_oversampling.keras          # opsional (untuk pilihan model di dashboard)
-├── MobileNetV2_oversampling.keras  # opsional
-└── ResNet50_oversampling.keras     # opsional
+├── CNN_oversampling.keras
+├── MobileNetV2_oversampling.keras
+└── ResNet50_oversampling.keras     # melalui Git LFS
 
 reports/
-└── runs/                           # opsional (untuk menampilkan metrik Test Accuracy & F1)
+└── runs/                           # untuk menampilkan metrik Test Accuracy & F1
     ├── CNN_oversampling.json
     ├── MobileNetV2_oversampling.json
     └── ResNet50_oversampling.json
@@ -221,7 +232,7 @@ Black-grass dan Loose Silky-bent tertukar dua arah (30 dari 69 kesalahan). Recal
 Kesalahannya lebih menyebar. Recall Fat Hen (76%) dan Common Chickweed (79%) turun tajam, dan Fat Hen dengan Sugar beet tertukar dua arah (masing-masing 7%).
 
 ### **Dampak pada keputusan penyemprotan**
-Tertukar antarsesama gulma tidak mengubah rekomendasi semprot. Yang berisiko adalah tanaman dikira gulma (tanaman ikut tersemprot) dan gulma dikira tanaman (gulma lolos). CNN tetap terbaik, tetapi selisihnya dengan ResNet50 hanya 2 citra, terlalu kecil untuk dianggap bermakna.
+Tertukar antar sesama gulma tidak mengubah rekomendasi semprot. Yang berisiko adalah tanaman dikira gulma (tanaman ikut tersemprot) dan gulma dikira tanaman (gulma lolos). CNN tetap terbaik, tetapi selisihnya dengan ResNet50 hanya 2 citra, terlalu kecil untuk dianggap bermakna.
 
 Black-grass dan Loose Silky-bent diduga tertukar karena sama-sama rumput berdaun sempit pada fase bibit.
 
@@ -229,3 +240,15 @@ Black-grass dan Loose Silky-bent diduga tertukar karena sama-sama rumput berdaun
 CNN dari nol memberikan hasil terbaik pada eksperimen ini, disusul ResNet50 dan MobileNetV2. Hasil berasal dari satu kali training dengan satu pembagian data dan mode oversampling, sehingga variasi antar-run belum diukur.
 
 ## Live Demo
+
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://weed-crop-classification.streamlit.app/)
+
+Coba aplikasi langsung di: **[https://weed-crop-classification.streamlit.app/](https://weed-crop-classification.streamlit.app/)**
+
+### Fitur yang dapat dicoba
+- **Beranda:** ringkasan proyek, cakupan 12 kelas (tanaman budidaya vs gulma), dan arsitektur model.
+- **Uji gambar:** unggah foto atau ambil dari kamera untuk mendapatkan rekomendasi penyemprotan (*Gulma / Tanaman budidaya / Belum yakin*), peringkat 5 kelas teratas, serta overlay **Grad-CAM**.
+- **Performa model:** metrik evaluasi data uji, F1-score per kelas, tingkat kesalahan tanaman ↔ gulma, dan tabel perbandingan model.
+- **Interpretasi:** perbandingan heatmap Grad-CAM antar model secara berdampingan.
+
+> **Catatan:** Model mengklasifikasikan *satu bibit per gambar* (JPG, PNG, atau WEBP). Jika aplikasi sedang *sleep* di Streamlit Community Cloud, klik tombol untuk membangunkannya dan tunggu beberapa saat hingga aktif kembali.
