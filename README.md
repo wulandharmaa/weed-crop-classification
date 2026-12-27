@@ -201,19 +201,19 @@ Pola kesalahan utama, dihitung terhadap jumlah citra kelas sebenarnya:
 | Loose Silky-bent → Black-grass | 3% | 15% | 17% |
 | Shepherds Purse → Scentless Mayweed | 17% | 20% | 20% |
 
-### **CNN
+### **CNN**
 
 <img width="882" height="752" alt="image" src="https://github.com/user-attachments/assets/aea955e5-d953-42b8-a972-3d482f97f618" />
 
 Kesalahan terpusat pada Black-grass → Loose Silky-bent dan Shepherds Purse → Scentless Mayweed. Kesalahan lain kecil, misalnya Cleavers → Charlock (6%), Common Chickweed → Scentless Mayweed atau Shepherds Purse (masing-masing 4%), dan Sugar beet → Fat Hen (4%).
 
-### **ResNet50
+### **ResNet50**
 
 <img width="881" height="748" alt="image" src="https://github.com/user-attachments/assets/46bd717d-b94b-49f9-83d6-4804de6ec2d3" />
 
 Black-grass dan Loose Silky-bent tertukar dua arah (30 dari 69 kesalahan). Recall Common wheat juga lebih rendah daripada CNN (89% vs 95%), antara lain karena diprediksi sebagai Sugar beet (5%).
 
-### **MobileNetV2
+### **MobileNetV2**
 
 <img width="877" height="745" alt="image" src="https://github.com/user-attachments/assets/a59f57dd-596c-454e-942b-3f6c7e0eb621" />
 
