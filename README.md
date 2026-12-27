@@ -1,42 +1,202 @@
-﻿# Weed vs. Crop Classification for Automated Precision Spraying
+# Klasifikasi Gulma vs Tanaman
 
-A deep learning web application that classifies seedling images into 12 species
-(3 crops and 9 weeds) and recommends whether the area should be sprayed with
-herbicide.
+Aplikasi web berbasis deep learning yang mengklasifikasikan citra bibit tanaman ke dalam 12 spesies (3 tanaman budidaya dan 9 gulma) serta memberikan rekomendasi apakah suatu area perlu disemprot herbisida.
 
-## Project Description
-### Background
-Weeds compete with crops for water, light, and nutrients, which reduces yields.
-The conventional approach is to spray herbicide or fertilizer uniformly across
-the entire field. This wastes chemicals, increases costs, and risks harming both
-crops and the environment. Precision spraying only treats the areas that contain
-weeds, which requires a system that can automatically and accurately tell weeds
-apart from crops. This project builds the recognition component of such a system
-using image classification.
+## Deskripsi Proyek
+
+### Latar Belakang
+Gulma bersaing dengan tanaman budidaya dalam memperebutkan air, cahaya, dan unsur hara sehingga menurunkan hasil panen. Cara konvensional yang umum dilakukan adalah menyemprotkan herbisida atau pupuk secara merata ke seluruh lahan. Cara ini membuang bahan kimia, meningkatkan biaya, dan berisiko merusak tanaman budidaya maupun lingkungan. Penyemprotan presisi (*precision spraying*) hanya menangani area yang terdapat gulma, sehingga membutuhkan sistem yang mampu membedakan gulma dan tanaman budidaya secara otomatis dan akurat. Proyek ini membangun komponen pengenalan pada sistem tersebut menggunakan klasifikasi citra.
 
 ## Dataset
-- **Name**: V2 Plant Seedlings Dataset
-- **Source**: Kaggle, https://www.kaggle.com/datasets/vbookshelf/v2-plant-seedlings-dataset
-- **Content**: images of crop and weed seedlings at different growth stages
-- **Images used**: 5,539
-- **Number of classes**: 12
+- **Nama:** V2 Plant Seedlings Dataset
+- **Sumber:** [Kaggle](https://www.kaggle.com/datasets/vbookshelf/v2-plant-seedlings-dataset)
+- **Isi:** citra bibit tanaman budidaya dan gulma pada berbagai tahap pertumbuhan
+- **Jumlah citra yang digunakan:** 5.539 (5.538 setelah duplikat persis dihapus)
+- **Jumlah kelas:** 12
 
-| Class | Images | Type |
-|---|---|---|
-| Loose Silky-bent | 762 | Weed |
-| Common Chickweed | 713 | Weed |
-| Scentless Mayweed | 607 | Weed |
-| Small-flowered Cranesbill | 576 | Weed |
-| Fat Hen | 538 | Weed |
-| Sugar beet | 463 | Crop |
-| Charlock | 452 | Weed |
-| Cleavers | 335 | Weed |
-| Black-grass | 309 | Weed |
-| Shepherds Purse | 274 | Weed |
-| Maize | 257 | Crop |
-| Common wheat | 253 | Crop |
+| Kelas | Jumlah Citra | Jenis |
+| --- | ---: | --- |
+| Loose Silky-bent | 762 | Gulma |
+| Common Chickweed | 713 | Gulma |
+| Scentless Mayweed | 607 | Gulma |
+| Small-flowered Cranesbill | 576 | Gulma |
+| Fat Hen | 538 | Gulma |
+| Sugar beet | 463 | Tanaman budidaya |
+| Charlock | 452 | Gulma |
+| Cleavers | 335 | Gulma |
+| Black-grass | 309 | Gulma |
+| Shepherds Purse | 274 | Gulma |
+| Maize | 257 | Tanaman budidaya |
+| Common wheat | 253 | Tanaman budidaya |
 
-## Installation Steps
-## Model Description
-## Results and Analysis
+## Langkah Instalasi
+
+### Prasyarat
+- **Python 3.11** (sesuai `requires-python = "==3.11.*"` pada `pyproject.toml`)
+- **PDM** (package manager yang digunakan pada proyek ini):
+  ```bash
+  pip install pdm
+  ```
+- **Git**
+
+### 1. Clone repository
+```bash
+git clone https://github.com/wulandharmaa/weed-crop-classification.git
+cd weed-crop-classification
+```
+
+### 2. Install dependensi
+Menggunakan PDM (otomatis membuat virtual environment `.venv` dari `pdm.lock`):
+```bash
+pdm install
+```
+> Secara default, `pdm install` menyertakan grup `dev` (`jupyter` dan `ipykernel`). Jika hanya ingin menjalankan aplikasi web, gunakan `pdm install --prod`.
+
+### 3. Siapkan file model (dan opsional metrik evaluasi)
+Karena file `.keras` dan folder `data/` dikecualikan oleh `.gitignore`, pastikan artefak hasil training ditempatkan di folder berikut:
+
+```text
+models/
+├── best_model.keras
+├── best_model_info.json
+├── class_names.json
+├── CNN_oversampling.keras          # opsional (untuk pilihan model di dashboard)
+├── MobileNetV2_oversampling.keras  # opsional
+└── ResNet50_oversampling.keras     # opsional
+
+reports/
+└── runs/                           # opsional (untuk menampilkan metrik Test Accuracy & F1)
+    ├── CNN_oversampling.json
+    ├── MobileNetV2_oversampling.json
+    └── ResNet50_oversampling.json
+```
+
+> Pastikan seluruh file model dan `class_names.json` berasal dari eksperimen notebook yang sama.
+
+### 4. Jalankan aplikasi web (Flask)
+```bash
+pdm run python app/app.py
+```
+Atau jalankan langsung menggunakan interpreter `.venv`:
+```powershell
+# Windows (PowerShell)
+.\.venv\Scripts\python.exe app/app.py
+```
+```bash
+# Linux / macOS
+.venv/bin/python app/app.py
+```
+
+Setelah server berjalan, buka di browser:
+- Beranda: `http://127.0.0.1:5000`
+- Dashboard: `http://127.0.0.1:5000/dashboard`
+- Health check: `http://127.0.0.1:5000/health`
+
+*(Opsional)* Environment variable konfigurasi: `FLASK_HOST`, `FLASK_PORT`, `FLASK_DEBUG`, `MODEL_DIR`, `RUNS_DIR`, dan `FLASK_SECRET_KEY`.
+
+### 5. (Opsional) Menjalankan notebook preprocessing & training
+Untuk melatih ulang model dari awal, letakkan dataset di `data/raw/` lalu jalankan:
+```bash
+pdm run jupyter notebook
+```
+Buka dan jalankan berurutan:
+1. `notebooks/Preprocessing.ipynb`
+2. `notebooks/Model.ipynb`
+
+## Deskripsi Model
+
+Klasifikasi bibit 12 kelas (3 tanaman budidaya, 9 gulma) pada dataset V2 Plant Seedlings.
+
+Tiga model dibandingkan pada pembagian data yang sama: **3.876** citra latih, **831** validasi, dan **831** uji (total **5.538** setelah duplikat persis dihapus). Data latih ditambah **2.157** citra augmentasi (total **6.033**) untuk mengurangi ketidakseimbangan kelas. Semua model menerima citra RGB 224×224, dengan preprocessing dan augmentasi ringan saat training (flip, rotasi, zoom, kontras) di dalam model.
+
+### CNN dari nol (baseline)
+Empat blok konvolusi (32, 64, 128, 256 filter), masing-masing berisi dua lapisan `Conv2D` 3×3 dengan Batch Normalization dan ReLU. Tiga blok pertama memakai max pooling dan dropout `0,10–0,20`. Bagian klasifikasi terdiri atas Global Average Pooling, Dense 256, dropout `0,40`, dan softmax. Sekitar **1,24 juta** parameter.
+
+### ResNet50 (transfer learning)
+Memakai residual connection dengan backbone berbobot ImageNet, diikuti Global Average Pooling, dropout `0,40`, dan softmax. Sekitar **23,61 juta** parameter.
+
+### MobileNetV2 (transfer learning)
+Memakai depthwise separable convolution dan inverted residual block sehingga hemat parameter. Struktur klasifikasinya sama dengan ResNet50. Sekitar **2,27 juta** parameter.
+
+### Konfigurasi training
+
+| Pengaturan | Nilai |
+| --- | --- |
+| Optimizer | `AdamW`, weight decay `1e-5`, `clipnorm` `1,0` |
+| Loss | Sparse categorical cross-entropy |
+| Batch size | `32` |
+| CNN | Maksimal 45 epoch, learning rate `3e-4` |
+| Transfer learning tahap 1 | Backbone dibekukan, maksimal 12 epoch, learning rate `3e-4` |
+| Transfer learning tahap 2 | 15 lapisan terakhir dibuka (Batch Normalization tetap beku), maksimal 12 epoch, learning rate `5e-6` |
+| Callback | Early stopping, `ReduceLROnPlateau`, dan checkpoint berdasarkan validation loss |
+
+### Performa saat training
+- **CNN:** 39 epoch, bobot terbaik pada epoch 35 (akurasi latih 95,6%, validasi 93,5%). Validasi fluktuatif pada sekitar 25 epoch pertama, lalu stabil.
+- **ResNet50:** 24 epoch dengan kurva mulus. Pada bobot terbaik, akurasi latih 91,2% dan validasi 90,4%.
+- **MobileNetV2:** 24 epoch, akurasi latih dan validasi sama-sama sekitar 85,7%, sehingga masih bisa ditingkatkan (cenderung underfitting).
+- Tidak terlihat overfitting yang berarti pada ketiga model.
+
+![Kurva training](reports/training_curves_oversampling.png)
+
+## Hasil dan Analisis
+
+### Perbandingan model pada data uji
+
+| Metrik | CNN | ResNet50 | MobileNetV2 |
+| --- | ---: | ---: | ---: |
+| Accuracy | 94,34% | 91,70% | 84,36% |
+| Precision (macro) | 94,13% | 91,41% | 84,61% |
+| Recall (macro) | 93,41% | 90,80% | 84,24% |
+| F1 (macro) | 93,69% | 91,01% | 84,27% |
+| F1 (weighted) | 94,32% | 91,79% | 84,48% |
+| F1 macro validasi | 92,53% | 89,47% | 84,78% |
+| Parameter (juta) | 1,24 | 23,61 | 2,27 |
+| Waktu training (menit) | 44,1 | 14,2 | 7,8 |
+| Inferensi (ms/citra) | 1,98 | 6,18 | 3,07 |
+
+![Perbandingan model](reports/model_comparison_oversampling.png)
+
+CNN dipilih sebagai model terbaik berdasarkan F1 macro validasi, dan hasil data uji konsisten dengan pilihan tersebut. CNN unggul 2,7 poin F1 macro dari ResNet50 dan 9,4 poin dari MobileNetV2. CNN juga paling kecil dan paling cepat saat inferensi, tetapi paling lama dilatih.
+
+Salah satu kemungkinan penyebabnya adalah fine-tuning yang terbatas, sehingga fitur ImageNet belum cukup menyesuaikan diri dengan detail bibit tanaman. Dugaan ini belum diuji.
+
+### F1-score per kelas
+Tanda `*` menunjukkan tanaman budidaya.
+
+| Kelas | CNN | ResNet50 | MobileNetV2 |
+| --- | ---: | ---: | ---: |
+| Black-grass | 0,851 | 0,653 | 0,580 |
+| Shepherds Purse | 0,840 | 0,842 | 0,779 |
+| Loose Silky-bent | 0,936 | 0,863 | 0,807 |
+| Fat Hen | 0,969 | 0,933 | 0,777 |
+| Scentless Mayweed | 0,938 | 0,921 | 0,833 |
+| Common wheat `*` | 0,947 | 0,895 | 0,872 |
+| Sugar beet `*` | 0,964 | 0,936 | 0,871 |
+| Common Chickweed | 0,951 | 0,967 | 0,863 |
+| Cleavers | 0,948 | 0,970 | 0,909 |
+| Charlock | 0,948 | 0,977 | 0,932 |
+| Small-flowered Cranesbill | 0,989 | 0,977 | 0,927 |
+| Maize `*` | 0,962 | 0,987 | 0,961 |
+
+![F1 per kelas](reports/per_class_f1_oversampling.png)
+
+Black-grass adalah kelas tersulit bagi ResNet50 dan MobileNetV2, sedangkan bagi CNN yang terendah adalah Shepherds Purse. CNN tidak unggul di semua kelas: ResNet50 lebih baik pada Maize, Charlock, Cleavers, Common Chickweed, dan sedikit pada Shepherds Purse.
+
+### Analisis kesalahan
+
+![Confusion matrix CNN](reports/confusion_CNN_oversampling.png)
+
+Pada CNN, pasangan yang paling sering tertukar adalah Black-grass → Loose Silky-bent (9 citra) dan Shepherds Purse → Scentless Mayweed (7 citra). Pada ResNet50 dan MobileNetV2, Black-grass dan Loose Silky-bent tertukar dua arah (total 30 dan 34 citra). Hal ini diduga karena keduanya berupa rumput berdaun sempit yang mirip pada fase bibit.
+
+| Jenis kesalahan | CNN | ResNet50 | MobileNetV2 |
+| --- | ---: | ---: | ---: |
+| Tanaman diprediksi gulma | 4,11% | 4,11% | 8,90% |
+| Gulma diprediksi tanaman | 0,88% | 1,17% | 2,34% |
+| Akurasi tanaman vs gulma | 98,56% | 98,32% | 96,51% |
+
+Dalam penyiangan otomatis, tanaman yang dikira gulma berisiko ikut dibasmi, sehingga angka 4,11% masih perlu diperhatikan.
+
+### Kesimpulan
+CNN dari nol memberikan hasil terbaik pada eksperimen ini, disusul ResNet50 dan MobileNetV2. Hasil berasal dari satu kali training dengan satu pembagian data dan mode oversampling, sehingga variasi antar-run belum diukur.
+
 ## Live Demo

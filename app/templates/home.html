@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Plant Vision — Beranda</title>
+
+    <meta name="description" content="Pengantar dashboard klasifikasi gulma dan tanaman budidaya berbasis deep learning dengan interpretasi Grad-CAM.">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="home-body">
+
+    <!-- TOP NAVIGATION -->
+    <header class="home-header">
+        <div class="home-container home-nav">
+
+            <a class="brand home-brand" href="{{ url_for('home') }}">
+                <span class="brand-mark">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M19.8 4.2C12.6 4.1 6.4 5.1 4.1 9.1c-1.7 3 .1 6.6 3.6 6.8 4.6.3 8.5-4.8 12.1-11.7Z" />
+                        <path d="M3.5 20.2c2.8-4.6 6.4-7.6 11.3-10.5" />
+                    </svg>
+                </span>
+                <span class="brand-name">plant<span>vision</span></span>
+            </a>
+
+            <nav class="home-links" aria-label="Navigasi utama">
+                <a href="#about">Tentang</a>
+                <a href="#workflow">Cara kerja</a>
+                <a href="#classes">Daftar kelas</a>
+                <a href="#models">Model</a>
+            </nav>
+
+            <div class="home-nav-actions">
+                <span class="home-status">
+                    <span class="status-dot {% if model_ready %}is-ready{% endif %}"></span>
+                    <span>{{ 'Model siap' if model_ready else 'Model belum ada' }}</span>
+                </span>
+                <a class="home-btn home-btn-primary home-btn-sm" href="{{ url_for('dashboard') }}">
+                    <span>Buka dashboard</span>
+                    <b>→</b>
+                </a>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="home-main">
+
+        <!-- HERO -->
+        <section class="home-hero">
+            <div class="home-container home-hero-grid">
+
+                <div class="home-hero-copy">
+                    <p class="eyebrow">PLANT SEEDLINGS · COMPUTER VISION LAB</p>
+
+                    <h1 class="home-title">
+                        Klasifikasi gulma dan tanaman budidaya yang terukur &amp; transparan.
+                    </h1>
+
+                    <p class="home-lead">
+                        <strong>Plant Vision</strong> adalah dashboard web lokal untuk
+                        mengidentifikasi spesies bibit tanaman dari satu foto menjadi
+                        <strong>{{ class_count if class_count else 12 }} kelas</strong>
+                        ({{ crop_classes|length }} tanaman budidaya dan {{ weed_classes|length }} gulma).
+                        Setiap prediksi dilengkapi peringkat skor model serta visualisasi
+                        <strong>Grad-CAM</strong> agar area yang memengaruhi keputusan dapat
+                        diperiksa langsung.
+                    </p>
+
+                    <div class="home-cta-row">
+                        <a class="home-btn home-btn-primary" href="{{ url_for('dashboard') }}#classify">
+                            <span>Mulai uji gambar</span>
+                            <b>→</b>
+                        </a>
+                        <a class="home-btn home-btn-secondary" href="#workflow">
+                            <span>Pelajari cara kerja</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- SUMMARY CARD -->
+                <aside class="home-summary panel">
+                    <div class="home-summary-head">
+                        <span class="eyebrow">RINGKASAN WORKSPACE</span>
+                        <span class="tag-soft">LOCAL INFERENCE</span>
+                    </div>
+
+                    <div class="home-summary-grid">
+                        <div class="home-mini-stat">
+                            <span>Model terbaik</span>
+                            <strong>{{ selected_model.model_name if selected_model else '—' }}</strong>
+                            <small>{{ selected_model.mode if selected_model else 'Belum dimuat' }}</small>
+                        </div>
+
+                        <div class="home-mini-stat">
+                            <span>Total kelas</span>
+                            <strong>{{ class_count if class_count else '—' }}</strong>
+                            <small>{{ crop_classes|length }} tanaman · {{ weed_classes|length }} gulma</small>
+                        </div>
+
+                        <div class="home-mini-stat">
+                            <span>Ukuran input</span>
+                            <strong>224 × 224</strong>
+                            <small>Citra RGB (0–255)</small>
+                        </div>
+
+                        <div class="home-mini-stat">
+                            <span>Interpretasi</span>
+                            <strong>Grad-CAM</strong>
+                            <small>Heatmap aktivasi spasial</small>
+                        </div>
+                    </div>
+
+                    <div class="home-summary-note">
+                        <span class="notice-icon">i</span>
+                        <span>
+                            Seluruh inferensi diproses di server lokal dan gambar yang
+                            diunggah tidak disimpan sebagai dataset.
+                        </span>
+                    </div>
+                </aside>
+
+            </div>
+        </section>
+
+        <!-- ABOUT / FEATURES -->
+        <section class="home-section" id="about">
+            <div class="home-container">
+
+                <div class="home-section-head">
+                    <p class="eyebrow">TENTANG DASHBOARD</p>
+                    <h2>Apa yang bisa dilakukan di sini?</h2>
+                    <p>
+                        Dirancang untuk mengevaluasi model deep learning klasifikasi bibit
+                        secara cepat tanpa perlu menjalankan notebook setiap kali ingin menguji gambar.
+                    </p>
+                </div>
+
+                <div class="home-feature-grid">
+                    <article class="home-feature panel">
+                        <span class="step-number">01</span>
+                        <h3>Identifikasi spesies bibit</h3>
+                        <p>
+                            Unggah foto satu bibit tanaman (JPG, PNG, atau WEBP) dan lihat
+                            prediksi kelas teratas beserta 5 peringkat skor tertinggi.
+                        </p>
+                    </article>
+
+                    <article class="home-feature panel">
+                        <span class="step-number">02</span>
+                        <h3>Pilihan multi-arsitektur</h3>
+                        <p>
+                            Bandingkan hasil prediksi antara <strong>CNN</strong> (from scratch),
+                            <strong>MobileNetV2</strong>, dan <strong>ResNet50</strong> langsung
+                            dari dropdown model.
+                        </p>
+                    </article>
+
+                    <article class="home-feature panel">
+                        <span class="step-number">03</span>
+                        <h3>Validasi visual dengan Grad-CAM</h3>
+                        <p>
+                            Lihat overlay peta panas pada gambar input untuk memeriksa apakah
+                            model benar-benar fokus pada daun/batang atau justru latar belakang.
+                        </p>
+                    </article>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- WORKFLOW -->
+        <section class="home-section home-section-muted" id="workflow">
+            <div class="home-container">
+
+                <div class="home-section-head">
+                    <p class="eyebrow">ALUR PENGGUNAAN</p>
+                    <h2>Tiga langkah sederhana</h2>
+                </div>
+
+                <div class="home-steps">
+                    <article class="home-step panel">
+                        <div class="home-step-top">
+                            <span class="visual-index">1</span>
+                            <strong>Unggah foto bibit</strong>
+                        </div>
+                        <p>
+                            Tarik atau pilih foto satu bibit tanaman dari perangkat (maks. 12 MB).
+                            Gambar otomatis diubah ukurannya menjadi 224 × 224 RGB.
+                        </p>
+                    </article>
+
+                    <article class="home-step panel">
+                        <div class="home-step-top">
+                            <span class="visual-index">2</span>
+                            <strong>Pilih model &amp; klasifikasi</strong>
+                        </div>
+                        <p>
+                            Pilih model terbaik atau model spesifik (CNN, MobileNetV2, ResNet50),
+                            lalu tekan <em>Jalankan klasifikasi</em>.
+                        </p>
+                    </article>
+
+                    <article class="home-step panel">
+                        <div class="home-step-top">
+                            <span class="visual-index">3</span>
+                            <strong>Tinjau skor &amp; Grad-CAM</strong>
+                        </div>
+                        <p>
+                            Analisis kelas prediksi, distribusi skor softmax, overlay Grad-CAM,
+                            serta ringkasan performa model pada data test.
+                        </p>
+                    </article>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- CLASSES -->
+        <section class="home-section" id="classes">
+            <div class="home-container">
+
+                <div class="home-section-head">
+                    <p class="eyebrow">CAKUPAN DATASET</p>
+                    <h2>Daftar kelas yang dikenali</h2>
+                    <p>
+                        Diambil langsung dari <code>models/class_names.json</code>, dipisahkan
+                        antara tanaman budidaya dan gulma.
+                    </p>
+                </div>
+
+                <div class="home-class-grid">
+                    <article class="home-class-card panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Tanaman budidaya</h3>
+                                <p>Target yang harus dilindungi</p>
+                            </div>
+                            <span class="tag-crop">{{ crop_classes|length }} KELAS</span>
+                        </div>
+                        <div class="home-chip-list">
+                            {% for name in crop_classes %}
+                            <span class="species-chip species-crop">{{ name }}</span>
+                            {% else %}
+                            <span class="text-muted">Belum ada data kelas.</span>
+                            {% endfor %}
+                        </div>
+                    </article>
+
+                    <article class="home-class-card panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Gulma</h3>
+                                <p>Spesies pengganggu tanaman</p>
+                            </div>
+                            <span class="tag-weed">{{ weed_classes|length }} KELAS</span>
+                        </div>
+                        <div class="home-chip-list">
+                            {% for name in weed_classes %}
+                            <span class="species-chip species-weed">{{ name }}</span>
+                            {% else %}
+                            <span class="text-muted">Belum ada data kelas.</span>
+                            {% endfor %}
+                        </div>
+                    </article>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- MODELS -->
+        <section class="home-section home-section-muted" id="models">
+            <div class="home-container">
+
+                <div class="home-section-head">
+                    <p class="eyebrow">ARSITEKTUR</p>
+                    <h2>Model yang tersedia di workspace</h2>
+                </div>
+
+                <div class="home-model-grid">
+                    <article class="home-model-card panel">
+                        <h3>CNN (Scratch)</h3>
+                        <span class="home-model-meta">4 blok konvolusi · ~1.24M parameter</span>
+                        <p>
+                            Arsitektur ringan yang dilatih dari nol dengan Batch Normalization,
+                            Dropout, dan Global Average Pooling. Target Grad-CAM: <code>last_conv</code>.
+                        </p>
+                    </article>
+
+                    <article class="home-model-card panel">
+                        <h3>MobileNetV2</h3>
+                        <span class="home-model-meta">Transfer learning · ~2.27M parameter</span>
+                        <p>
+                            Backbone efisien berbobot ImageNet dengan fine-tuning 30 lapisan terakhir.
+                            Target Grad-CAM: <code>out_relu</code>.
+                        </p>
+                    </article>
+
+                    <article class="home-model-card panel">
+                        <h3>ResNet50</h3>
+                        <span class="home-model-meta">Transfer learning · ~23.61M parameter</span>
+                        <p>
+                            Jaringan residual dalam berbobot ImageNet dengan layer preprocessing
+                            <code>CaffePreprocess</code>. Target Grad-CAM: <code>conv5_block3_out</code>.
+                        </p>
+                    </article>
+                </div>
+
+                <div class="method-note home-disclaimer">
+                    <span class="method-icon">i</span>
+                    <p>
+                        <strong>Batasan penggunaan:</strong> Dashboard ini melakukan klasifikasi
+                        citra pada <em>satu bibit per gambar</em>, bukan deteksi objek pada foto
+                        lahan luas. Skor yang tampil adalah keluaran softmax model dan belum tentu
+                        terkalibrasi sebagai probabilitas dunia nyata.
+                    </p>
+                </div>
+
+                <div class="home-bottom-cta">
+                    <div>
+                        <h3>Siap menguji foto bibit?</h3>
+                        <p>Masuk ke halaman dashboard untuk mulai klasifikasi dan melihat Grad-CAM.</p>
+                    </div>
+                    <a class="home-btn home-btn-primary" href="{{ url_for('dashboard') }}">
+                        <span>Buka dashboard</span>
+                        <b>→</b>
+                    </a>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="home-footer">
+        <div class="home-container footer">
+            <span>PLANT VISION LAB</span>
+            <span>Weed &amp; crop seedling classification · Grad-CAM interpretation</span>
+            <span>Local inference</span>
+        </div>
+    </footer>
+
+</body>
+
+</html>

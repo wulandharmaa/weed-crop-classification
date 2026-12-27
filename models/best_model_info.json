@@ -1,0 +1,10 @@
+{
+  "model": "CNN",
+  "mode": "oversampling",
+  "input": "224x224 RGB, nilai piksel 0-255 (preprocessing ada di dalam model)",
+  "crops": [
+    "Common wheat",
+    "Maize",
+    "Sugar beet"
+  ]
+}
