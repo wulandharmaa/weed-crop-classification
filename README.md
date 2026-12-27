@@ -73,26 +73,21 @@ reports/
 
 > Pastikan seluruh file model dan `class_names.json` berasal dari eksperimen notebook yang sama.
 
-### 4. Jalankan aplikasi web (Flask)
+### 4. Jalankan aplikasi web (Streamlit)
 ```bash
-pdm run python app/app.py
+pdm run streamlit run app/app.py
 ```
 Atau jalankan langsung menggunakan interpreter `.venv`:
 ```powershell
 # Windows (PowerShell)
-.\.venv\Scripts\python.exe app/app.py
+.\.venv\Scripts\streamlit.exe run app/app.py
 ```
 ```bash
 # Linux / macOS
-.venv/bin/python app/app.py
+.venv/bin/streamlit run app/app.py
 ```
 
-Setelah server berjalan, buka di browser:
-- Beranda: `http://127.0.0.1:5000`
-- Dashboard: `http://127.0.0.1:5000/dashboard`
-- Health check: `http://127.0.0.1:5000/health`
-
-*(Opsional)* Environment variable konfigurasi: `FLASK_HOST`, `FLASK_PORT`, `FLASK_DEBUG`, `MODEL_DIR`, `RUNS_DIR`, dan `FLASK_SECRET_KEY`.
+Setelah server berjalan, buka `http://localhost:8501` di browser. Menu di sidebar meliputi **Beranda**, **Uji gambar**, **Performa model**, dan **Interpretasi**.
 
 ### 5. (Opsional) Menjalankan notebook preprocessing & training
 Untuk melatih ulang model dari awal, letakkan dataset di `data/raw/` lalu jalankan:
